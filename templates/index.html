@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeIntelligence AI - Advanced Code Review Platform</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    
+    <style>
+        /* CSS Variables for Theme */
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #00d4ff;
+            --warning: #fbbc04;
+            --danger: #ea4335;
+            --dark-bg: #0f0f23;
+            --card-bg: #1a1a2e;
+            --card-border: rgba(102, 126, 234, 0.2);
+            --text-primary: #e1e1e1;
+            --text-secondary: #8892b0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #0f0f23 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(0, 212, 255, 0.1) 0%, transparent 50%);
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(-20px, -20px) rotate(1deg); }
+            66% { transform: translate(20px, -10px) rotate(-1deg); }
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header Section */
+        .header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 30px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%); }
+            100% { transform: translateX(100%) translateY(100%); }
+        }
+        
+        .header h1 {
+            font-size: 3.5em;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 5s ease infinite;
+            background-size: 200% 200%;
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .header p {
+            font-size: 1.3em;
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+        }
+        
+        .feature-badges {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            animation: badge-glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes badge-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(102, 126, 234, 0.6); }
+        }
+        
+        /* Main Card */
+        .main-card {
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            border-radius: 30px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Upload Area */
+        .upload-area {
+            border: 3px dashed var(--primary);
+            border-radius: 25px;
+            padding: 60px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .upload-area:hover::before {
+            opacity: 0.1;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--success);
+            transform: scale(1.02);
+        }
+        
+        .upload-area.dragover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: var(--success);
+            transform: scale(1.05);
+        }
+        
+        .upload-icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        /* File Info */
+        .file-info {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border: 1px solid var(--card-border);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Buttons */
+        .analyze-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s;
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .analyze-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .analyze-btn:hover::before {
+            left: 100%;
+        }
+        
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 60px;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            border: 4px solid rgba(102, 126, 234, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 1.2em;
+            color: var(--text-secondary);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Results Section */
+        .results {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid var(--card-border);
+        }
+        
+        .score-display {
+            text-align: center;
+        }
+        
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            font-weight: bold;
+            color: white;
+            margin: 0 auto 15px;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary), var(--success));
+            z-index: -1;
+            animation: rotate 3s linear infinite;
+        }
+        
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+        
+        .score-high { background: linear-gradient(135deg, #34a853, #0d652d); }
+        .score-medium { background: linear-gradient(135deg, #fbbc04, #f37c20); }
+        .score-low { background: linear-gradient(135deg, #ea4335, #a50e0e); }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--card-border);
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+            position: relative;
+            white-space: nowrap;
+        }
+        
+        .tab:hover {
+            color: var(--primary);
+        }
+        
+        .tab.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Issue Cards */
+        .issue-card {
+            background: rgba(16, 33, 62, 0.5);
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .issue-card:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .issue-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1.1em;
+        }
+        
+        .severity {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .severity-critical { 
+            background: rgba(234, 67, 53, 0.2); 
+            color: #ff6b6b;
+            animation: blink 2s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .severity-high { background: rgba(251, 188, 4, 0.2); color: #ffc107; }
+        .severity-medium { background: rgba(102, 126, 234, 0.2); color: #667eea; }
+        .severity-low { background: rgba(52, 168, 83, 0.2); color: #34a853; }
+        
+        .issue-description {
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .issue-suggestion {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            padding: 12px;
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.95em;
+        }
+        
+        /* Metrics Grid */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+        
+        .metric-card {
+            background: rgba(16, 33, 62, 0.5);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid var(--card-border);
+            transition: all 0.3s;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+        
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .metric-label {
+            color: var(--text-secondary);
+            margin-top: 8px;
+            font-size: 0.95em;
+        }
+        
+        /* Feature Buttons */
+        .feature-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .feature-btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Similarity Section */
+        .similarity-section {
+            margin-top: 50px;
+            display: none;
+        }
+        
+        .similarity-card {
+            background: rgba(26, 26, 46, 0.8);
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 25px;
+            border: 1px solid var(--card-border);
+        }
+        
+        .plagiarism-result {
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .plagiarism-safe {
+            background: linear-gradient(135deg, rgba(52, 168, 83, 0.1), rgba(0, 212, 255, 0.1));
+            border: 1px solid rgba(52, 168, 83, 0.3);
+        }
+        
+        .plagiarism-warning {
+            background: linear-gradient(135deg, rgba(251, 188, 4, 0.1), rgba(234, 67, 53, 0.1));
+            border: 1px solid rgba(251, 188, 4, 0.3);
+        }
+        
+        /* Fixed Code Section */
+        .fixed-code-section {
+            margin-top: 50px;
+            padding: 35px;
+            background: rgba(26, 26, 46, 0.8);
+            border-radius: 25px;
+            display: none;
+            border: 1px solid var(--card-border);
+        }
+        
+        .code-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 25px;
+        }
+        
+        @media (max-width: 968px) {
+            .code-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 25px;
+            border-radius: 15px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+        
+        .code-block::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        .code-block::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        
+        .code-block::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        
+        /* Export Options */
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 35px;
+        }
+        
+        .export-btn {
+            padding: 12px 25px;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .export-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Error and Success Messages */
+        .error {
+            background: rgba(234, 67, 53, 0.1);
+            color: #ff6b6b;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            display: none;
+            border: 1px solid rgba(234, 67, 53, 0.3);
+        }
+        
+        .success-message {
+            background: rgba(52, 168, 83, 0.1);
+            color: #34a853;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: none;
+            border: 1px solid rgba(52, 168, 83, 0.3);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state-icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        /* Positive Aspects */
+        .positive-aspect {
+            background: linear-gradient(135deg, rgba(52, 168, 83, 0.1), rgba(0, 212, 255, 0.1));
+            border-left: 4px solid #34a853;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            color: #34a853;
+            font-weight: 500;
+        }
+        
+        /* Charts Container */
+        .chart-container {
+            background: rgba(16, 33, 62, 0.5);
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 30px;
+            border: 1px solid var(--card-border);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2.5em; }
+            .container { padding: 15px; }
+            .main-card { padding: 25px; }
+            .tabs { gap: 5px; }
+            .tab { padding: 12px 20px; font-size: 0.9em; }
+            .feature-buttons { flex-direction: column; }
+            .result-header { flex-direction: column; gap: 30px; }
+        }
+        
+        /* Loading Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.3s;
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 CodeIntelligence AI</h1>
+            <p>Advanced Code Analysis Powered by Google Gemini</p>
+            <div class="feature-badges">
+                <span class="badge">⚡ Real-Time Analysis</span>
+                <span class="badge">🔧 Auto-Fix Generation</span>
+                <span class="badge">🔍 Plagiarism Detection</span>
+                <span class="badge">📊 Analytics Dashboard</span>
+                <span class="badge">🎯 15+ Languages</span>
+            </div>
+        </div>
+        
+        <div class="main-card">
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <h2>Drop Your Code Here</h2>
+                    <p style="margin-top: 12px; color: var(--text-secondary);">
+                        or click to browse files
+                    </p>
+                    <p style="margin-top: 25px; color: var(--text-secondary); font-size: 0.9em;">
+                        Supports: Python, JavaScript, TypeScript, Java, C/C++, Go, Ruby, PHP, Swift, Kotlin, Rust, and more
+                    </p>
+                    <input type="file" id="fileInput" class="file-input" 
+                           accept=".py,.js,.jsx,.ts,.tsx,.java,.c,.cpp,.cc,.h,.hpp,.go,.rb,.php,.swift,.kt,.rs,.scala">
+                </div>
+                
+                <div class="file-info" id="fileInfo">
+                    <strong>📄 Selected File:</strong> <span id="fileName"></span><br>
+                    <strong>📏 Size:</strong> <span id="fileSize"></span><br>
+                    <strong>💻 Language:</strong> <span id="fileLanguage"></span>
+                </div>
+                
+                <button class="analyze-btn" id="analyzeBtn">
+                    🚀 Analyze with Gemini AI
+                </button>
+                
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Analyzing your code with Google Gemini AI...</div>
+                <p style="margin-top: 15px; color: var(--text-secondary);">This may take a few seconds</p>
+            </div>
+            
+            <div class="error" id="error"></div>
+            
+            <div class="success-message" id="successMessage"></div>
+            
+            <div class="results" id="results">
+                <div class="result-header">
+                    <div>
+                        <h2 style="font-size: 2em; margin-bottom: 10px;">Analysis Results</h2>
+                        <p style="color: var(--text-secondary);">
+                            📄 <span id="resultFilename"></span> | 
+                            🕒 <span id="analysisTime"></span>
+                        </p>
+                    </div>
+                    <div class="score-display">
+                        <div class="score-circle" id="scoreCircle">
+                            <span id="overallScore">-</span>
+                        </div>
+                        <div style="font-size: 1.1em; font-weight: 600;">Overall Score</div>
+                    </div>
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('summary')">📝 Summary</button>
+                    <button class="tab" onclick="switchTab('issues')">⚠️ Issues</button>
+                    <button class="tab" onclick="switchTab('security')">🔐 Security</button>
+                    <button class="tab" onclick="switchTab('performance')">⚡ Performance</button>
+                    <button class="tab" onclick="switchTab('metrics')">📊 Metrics</button>
+                    <button class="tab" onclick="switchTab('suggestions')">💡 Suggestions</button>
+                </div>
+                
+                <div id="summary" class="tab-content active">
+                    <h3 style="margin-bottom: 20px;">Executive Summary</h3>
+                    <p id="summaryText" style="line-height: 1.8; color: var(--text-secondary); font-size: 1.05em;"></p>
+                    
+                    <h3 style="margin-top: 35px; margin-bottom: 20px;">✨ Positive Aspects</h3>
+                    <div id="positiveAspects"></div>
+                    
+                    <div class="chart-container">
+                        <h3 style="margin-bottom: 20px;">Score Breakdown</h3>
+                        <div id="chartWrapper" style="position: relative; height: 250px;">
+                            <canvas id="scoreChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="issues" class="tab-content">
+                    <h3 style="margin-bottom: 25px;">Code Issues Found</h3>
+                    <div id="issuesList"></div>
+                </div>
+                
+                <div id="security" class="tab-content">
+                    <h3 style="margin-bottom: 25px;">Security Analysis</h3>
+                    <div id="securityList"></div>
+                </div>
+                
+                <div id="performance" class="tab-content">
+                    <h3 style="margin-bottom: 25px;">Performance Analysis</h3>
+                    <div id="performanceList"></div>
+                </div>
+                
+                <div id="metrics" class="tab-content">
+                    <h3 style="margin-bottom: 25px;">Code Metrics</h3>
+                    <div class="metric-grid" id="metricsGrid"></div>
+                </div>
+                
+                <div id="suggestions" class="tab-content">
+                    <h3 style="margin-bottom: 25px;">Improvement Suggestions</h3>
+                    <div id="suggestionsList"></div>
+                </div>
+                
+                <div class="feature-buttons">
+                    <button class="feature-btn" onclick="generateFixedCode()">
+                        🔧 Generate Fixed Code
+                    </button>
+                    <a href="/dashboard" class="feature-btn">
+                        📊 Analytics Dashboard
+                    </a>
+                    <button class="feature-btn" onclick="checkSimilarity()">
+                        🔍 Check Similarity
+                    </button>
+                    <button class="feature-btn" onclick="exportReport('json')">
+                        📥 Export JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="similarity-section" id="similaritySection">
+            <div class="main-card">
+                <h2 style="margin-bottom: 25px;">🔍 Code Similarity Analysis</h2>
+                
+                <div class="similarity-card">
+                    <h3>Plagiarism Detection Results</h3>
+                    <div id="plagiarismResults"></div>
+                </div>
+                
+                <div style="margin-top: 35px;">
+                    <h3>Compare Two Files</h3>
+                    <div style="display: flex; gap: 20px; margin-top: 20px;">
+                        <div style="flex: 1;">
+                            <label style="display: block; margin-bottom: 8px;">File 1:</label>
+                            <input type="file" id="compareFile1" style="width: 100%;">
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="display: block; margin-bottom: 8px;">File 2:</label>
+                            <input type="file" id="compareFile2" style="width: 100%;">
+                        </div>
+                    </div>
+                    <button class="feature-btn" onclick="compareTwoFiles()" style="margin-top: 20px;">
+                        Compare Files
+                    </button>
+                    <div id="comparisonResult" style="margin-top: 25px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="fixed-code-section" id="fixedCodeSection">
+            <h2 style="margin-bottom: 10px;">🔧 AI-Generated Fixed Code</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 25px;">
+                Our AI has automatically corrected all identified issues in your code
+            </p>
+            
+            <div class="code-comparison">
+                <div>
+                    <h4 style="margin-bottom: 15px;">
+                        Original Code 
+                        <span style="color: var(--danger);">(Issues: <span id="issueCount">0</span>)</span>
+                    </h4>
+                    <pre class="code-block" id="originalCode"></pre>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 15px;">
+                        Fixed Code 
+                        <span style="color: var(--success);">✨ All Issues Resolved</span>
+                    </h4>
+                    <pre class="code-block" id="fixedCode"></pre>
+                </div>
+            </div>
+            
+            <div class="feature-buttons">
+                <button class="feature-btn" onclick="copyFixedCode()">
+                    📋 Copy Fixed Code
+                </button>
+                <button class="feature-btn" onclick="downloadFixedCode()">
+                    💾 Download Fixed Code
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables
+        let currentReviewId = null;
+        let currentReviewData = null;
+        let selectedFile = null;
+        let currentCode = '';
+        let currentIssues = [];
+        let analysisStartTime = null;
+        
+        // File upload handling
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const error = document.getElementById('error');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        
+        // Upload area click
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFile(e.dataTransfer.files[0]);
+        });
+        
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            handleFile(e.target.files[0]);
+        });
+        
+        function handleFile(file) {
+            if (!file) return;
+            
+            // Validate file extension
+            const validExtensions = ['.py', '.js', '.jsx', '.ts', '.tsx', '.java', '.c', '.cpp', '.cc', '.h', '.hpp', '.go', '.rb', '.php', '.swift', '.kt', '.rs', '.scala'];
+            const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+            
+            if (!validExtensions.includes(ext)) {
+                showError('❌ Please select a valid code file');
+                return;
+            }
+            
+            // Check file size (5MB max)
+            if (file.size > 5 * 1024 * 1024) {
+                showError('❌ File size must be less than 5MB');
+                return;
+            }
+            
+            // Display file info
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('fileLanguage').textContent = detectLanguage(file.name);
+            fileInfo.style.display = 'block';
+            analyzeBtn.style.display = 'block';
+            
+            // Store file
+            selectedFile = file;
+            
+            // Read file content
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentCode = e.target.result;
+            };
+            reader.readAsText(file);
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' bytes';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+        
+        function detectLanguage(filename) {
+            const ext = filename.substring(filename.lastIndexOf('.')).toLowerCase();
+            const languages = {
+                '.py': 'Python',
+                '.js': 'JavaScript',
+                '.jsx': 'JavaScript (React)',
+                '.ts': 'TypeScript',
+                '.tsx': 'TypeScript (React)',
+                '.java': 'Java',
+                '.c': 'C',
+                '.cpp': 'C++',
+                '.cc': 'C++',
+                '.h': 'C/C++ Header',
+                '.hpp': 'C++ Header',
+                '.go': 'Go',
+                '.rb': 'Ruby',
+                '.php': 'PHP',
+                '.swift': 'Swift',
+                '.kt': 'Kotlin',
+                '.rs': 'Rust',
+                '.scala': 'Scala'
+            };
+            return languages[ext] || 'Unknown';
+        }
+        
+        // Analyze button click
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            
+            analysisStartTime = Date.now();
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            
+            // Show loading state
+            loading.style.display = 'block';
+            progressBar.style.display = 'block';
+            analyzeBtn.disabled = true;
+            error.style.display = 'none';
+            results.style.display = 'none';
+            
+            // Simulate progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 20;
+                if (progress > 90) progress = 90;
+                progressFill.style.width = progress + '%';
+            }, 500);
+            
+            try {
+                const response = await fetch('/api/review', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Analysis failed');
+                }
+                
+                currentReviewId = data.review_id;
+                
+                // Fetch full review data
+                const reviewResponse = await fetch(`/api/review/${currentReviewId}`);
+                currentReviewData = await reviewResponse.json();
+                
+                // Complete progress
+                clearInterval(progressInterval);
+                progressFill.style.width = '100%';
+                
+                setTimeout(() => {
+                    displayResults(currentReviewData);
+                    progressBar.style.display = 'none';
+                    progressFill.style.width = '0%';
+                }, 500);
+                
+            } catch (err) {
+                clearInterval(progressInterval);
+                showError('❌ ' + (err.message || 'Failed to analyze code. Please try again.'));
+                console.error(err);
+            } finally {
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        });
+        
+    function displayResults(data) {
+        results.style.display = 'block';
+        results.scrollIntoView({ behavior: 'smooth' });
+        
+        // Store data for other functions
+        currentIssues = data.analysis?.issues || [];
+        
+        // Display analysis time
+        const analysisTime = ((Date.now() - analysisStartTime) / 1000).toFixed(1);
+        document.getElementById('analysisTime').textContent = `${analysisTime}s`;
+        
+        // Display filename
+        document.getElementById('resultFilename').textContent = data.filename || 'Unknown file';
+        
+        // Display overall score with FIXED animation
+        const score = parseFloat(data.analysis?.overall_score || data.overall_score || 0);
+        const scoreElement = document.getElementById('overallScore');
+        const scoreCircle = document.getElementById('scoreCircle');
+        
+        // Fixed animation - will stop at the target score
+        let currentScore = 0;
+        const targetScore = score;
+        const animationSteps = 20;
+        const increment = targetScore / animationSteps;
+        let step = 0;
+        
+        const scoreInterval = setInterval(() => {
+            step++;
+            currentScore = Math.min(increment * step, targetScore);
+            scoreElement.textContent = currentScore.toFixed(1);
+            
+            if (step >= animationSteps) {
+                scoreElement.textContent = targetScore.toFixed(1);  // Ensure exact final value
+                clearInterval(scoreInterval);
+            }
+        }, 50);
+        
+        // Set score color
+        scoreCircle.className = 'score-circle';
+        if (score >= 8) scoreCircle.classList.add('score-high');
+        else if (score >= 6) scoreCircle.classList.add('score-medium');
+        else scoreCircle.classList.add('score-low');
+        
+        // --- NEW: Complexity Badge ---
+        const complexityBadge = document.createElement('div');
+        complexityBadge.style.cssText = 'margin-top: 10px; padding: 5px 15px; border-radius: 20px; font-size: 0.9em; font-weight: bold;';
+
+        const complexity = data.analysis?.complexity?.cyclomatic_complexity || 'medium';
+        if (complexity === 'low') {
+            complexityBadge.style.background = 'rgba(52, 168, 83, 0.2)';
+            complexityBadge.style.color = '#34a853';
+            complexityBadge.textContent = '🎯 Simple & Clean';
+        } else if (complexity === 'medium') {
+            complexityBadge.style.background = 'rgba(251, 188, 4, 0.2)';
+            complexityBadge.style.color = '#fbbc04';
+            complexityBadge.textContent = '⚡ Moderate Complexity';
+        } else {
+            complexityBadge.style.background = 'rgba(234, 67, 53, 0.2)';
+            complexityBadge.style.color = '#ea4335';
+            complexityBadge.textContent = '🔥 High Complexity';
+        }
+        scoreCircle.parentElement.appendChild(complexityBadge);
+        
+        // --- NEW: Quick Stats Bar ---
+        const quickStats = document.createElement('div');
+        quickStats.style.cssText = 'display: flex; gap: 20px; margin-bottom: 30px; padding: 20px; background: rgba(102, 126, 234, 0.1); border-radius: 15px;';
+
+        const stats = [
+            { label: 'Issues', value: currentIssues.length, color: currentIssues.length > 10 ? '#ea4335' : '#34a853' },
+            { label: 'Lines', value: data.metrics?.total_lines || 0, color: '#667eea' },
+            { label: 'Functions', value: data.metrics?.functions || 0, color: '#764ba2' },
+            { label: 'Time', value: analysisTime + 's', color: '#00d4ff' }
+        ];
+
+        quickStats.innerHTML = stats.map(stat => `
+            <div style="flex: 1; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold; color: ${stat.color};">${stat.value}</div>
+                <div style="color: #8892b0; font-size: 0.9em;">${stat.label}</div>
+            </div>
+        `).join('');
+
+        results.insertBefore(quickStats, document.querySelector('.tabs'));
+        
+        // --- NEW: Achievement Notification ---
+        checkAchievements(score);
+        
+        // Display summary
+        document.getElementById('summaryText').textContent = 
+            data.analysis?.summary || data.summary || 'Analysis completed successfully.';
+        
+        // Display positive aspects
+        displayPositiveAspects(data.analysis?.positive_aspects);
+        
+        // Display issues
+        displayIssues(data.analysis);
+        
+        // Display security
+        displaySecurity(data.analysis);
+        
+        // Display performance
+        displayPerformance(data.analysis);
+        
+        // Display metrics
+        displayMetrics(data.metrics);
+        
+        // Display suggestions
+        displaySuggestions(data.analysis);
+        
+        // Create score breakdown chart
+        createScoreChart(data.analysis);
+        
+        // --- NEW: Save to History ---
+        saveToHistory(currentReviewData);
+    }
+    
+    // --- NEW: Save to History Function ---
+    function saveToHistory(data) {
+        const history = JSON.parse(localStorage.getItem('codeReviewHistory') || '[]');
+        history.unshift({
+            id: currentReviewId,
+            filename: data.filename,
+            score: data.overall_score || data.analysis?.overall_score || 0,
+            timestamp: new Date().toISOString(),
+            language: detectLanguage(data.filename)
+        });
+        // Keep only last 10 reviews
+        localStorage.setItem('codeReviewHistory', JSON.stringify(history.slice(0, 10)));
+    }
+        
+        function displayPositiveAspects(aspects) {
+            const container = document.getElementById('positiveAspects');
+            container.innerHTML = '';
+            
+            const positiveAspects = aspects || ['Code structure is well organized', 'Good naming conventions used'];
+            
+            positiveAspects.forEach(aspect => {
+                const div = document.createElement('div');
+                div.className = 'positive-aspect';
+                div.innerHTML = `✅ ${aspect}`;
+                container.appendChild(div);
+            });
+        }
+        
+        function displayIssues(analysis) {
+            const container = document.getElementById('issuesList');
+            container.innerHTML = '';
+            
+            const allIssues = [];
+            
+            // Collect all issues
+            if (analysis?.readability?.issues) {
+                analysis.readability.issues.forEach(issue => {
+                    allIssues.push({...issue, category: 'Readability'});
+                });
+            }
+            
+            if (analysis?.bugs) {
+                analysis.bugs.forEach(bug => {
+                    allIssues.push({
+                        line: bug.line,
+                        severity: bug.severity,
+                        issue: bug.description,
+                        suggestion: bug.fix,
+                        category: 'Bug'
+                    });
+                });
+            }
+            
+            if (analysis?.best_practices?.violations) {
+                analysis.best_practices.violations.forEach(violation => {
+                    allIssues.push({
+                        line: violation.line,
+                        severity: 'medium',
+                        issue: violation.practice,
+                        suggestion: violation.recommendation,
+                        category: 'Best Practice'
+                    });
+                });
+            }
+            
+            if (allIssues.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✅</div>No issues found! Your code is excellent!</div>';
+                return;
+            }
+            
+            allIssues.forEach(issue => {
+                const card = createIssueCard(issue);
+                container.appendChild(card);
+            });
+        }
+        
+        function displaySecurity(analysis) {
+            const container = document.getElementById('securityList');
+            container.innerHTML = '';
+            
+            const vulnerabilities = analysis?.security?.vulnerabilities || [];
+            
+            if (vulnerabilities.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔒</div>No security vulnerabilities detected!</div>';
+                return;
+            }
+            
+            vulnerabilities.forEach(vuln => {
+                const card = createIssueCard({
+                    line: vuln.line,
+                    severity: vuln.severity,
+                    issue: `${vuln.type}: ${vuln.description}`,
+                    suggestion: vuln.remediation,
+                    category: 'Security'
+                });
+                container.appendChild(card);
+            });
+        }
+        
+        function displayPerformance(analysis) {
+            const container = document.getElementById('performanceList');
+            container.innerHTML = '';
+            
+            const bottlenecks = analysis?.performance?.bottlenecks || [];
+            
+            if (bottlenecks.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚡</div>No performance issues detected!</div>';
+                return;
+            }
+            
+            bottlenecks.forEach(bottleneck => {
+                const card = createIssueCard({
+                    line: bottleneck.line,
+                    severity: 'medium',
+                    issue: bottleneck.issue,
+                    suggestion: bottleneck.optimization,
+                    category: 'Performance'
+                });
+                container.appendChild(card);
+            });
+        }
+        
+        function displayMetrics(metrics) {
+            const container = document.getElementById('metricsGrid');
+            container.innerHTML = '';
+            
+            if (!metrics) {
+                container.innerHTML = '<div class="empty-state">No metrics available</div>';
+                return;
+            }
+            
+            const metricDisplay = [
+                { label: 'Total Lines', value: metrics.total_lines, icon: '📏' },
+                { label: 'Code Lines', value: metrics.code_lines, icon: '💻' },
+                { label: 'Comment Lines', value: metrics.comment_lines, icon: '💬' },
+                { label: 'Blank Lines', value: metrics.blank_lines, icon: '⬜' },
+                { label: 'Functions', value: metrics.functions, icon: '🔧' },
+                { label: 'Classes', value: metrics.classes, icon: '📦' },
+                { label: 'Imports', value: metrics.imports, icon: '📥' },
+                { label: 'Avg Line Length', value: Math.round(metrics.average_line_length), icon: '📐' }
+            ];
+            
+            metricDisplay.forEach(metric => {
+                if (metric.value !== undefined) {
+                    const card = document.createElement('div');
+                    card.className = 'metric-card';
+                    card.innerHTML = `
+                        <div style="font-size: 2em; margin-bottom: 10px;">${metric.icon}</div>
+                        <div class="metric-value">${metric.value}</div>
+                        <div class="metric-label">${metric.label}</div>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+        }
+        
+        function displaySuggestions(analysis) {
+            const container = document.getElementById('suggestionsList');
+            container.innerHTML = '';
+            
+            const suggestions = analysis?.suggestions || [];
+            const complexitySuggestions = analysis?.complexity?.suggestions || [];
+            const docSuggestions = analysis?.documentation?.suggestions || [];
+            
+            const allSuggestions = [...suggestions, ...complexitySuggestions, ...docSuggestions];
+            
+            if (allSuggestions.length === 0) {
+                container.innerHTML = '<div class="empty-state">No specific suggestions at this time.</div>';
+                return;
+            }
+            
+            allSuggestions.forEach(suggestion => {
+                const card = document.createElement('div');
+                card.className = 'issue-card';
+                card.innerHTML = `
+                    <div class="issue-description">💡 ${suggestion}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        function createIssueCard(issue) {
+            const card = document.createElement('div');
+            card.className = 'issue-card';
+            
+            const severityClass = `severity-${issue.severity || 'medium'}`;
+            
+            card.innerHTML = `
+                <div class="issue-header">
+                    <div class="issue-title">
+                        ${issue.category || 'Issue'} 
+                        ${issue.line ? `(Line ${issue.line})` : ''}
+                    </div>
+                    <span class="severity ${severityClass}">${issue.severity || 'info'}</span>
+                </div>
+                <div class="issue-description">${issue.issue || ''}</div>
+                ${issue.suggestion ? `<div class="issue-suggestion">💡 ${issue.suggestion}</div>` : ''}
+            `;
+            
+            return card;
+        }
+        
+        function createScoreChart(analysis) {
+            const chartWrapper = document.getElementById('chartWrapper');
+            if (!chartWrapper) return;
+
+            // Clear the wrapper completely and add a fresh canvas. This is the fix.
+            chartWrapper.innerHTML = '<canvas id="scoreChart"></canvas>';
+            
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            if (!ctx) return;
+            
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Readability', 'Security', 'Performance', 'Best Practices', 'Documentation'],
+                    datasets: [{
+                        label: 'Score',
+                        data: [
+                            analysis?.readability?.score || 5,
+                            10 - (analysis?.security?.vulnerabilities?.length || 0),
+                            analysis?.performance?.score || 5,
+                            analysis?.best_practices?.score || 5,
+                            analysis?.documentation?.score || 5
+                        ],
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderColor: '#667eea',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#667eea',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 10,
+                            ticks: {
+                                color: '#8892b0'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            pointLabels: {
+                                color: '#e1e1e1',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        async function generateFixedCode() {
+            if (!currentCode) {
+                showError('Please analyze code first');
+                return;
+            }
+            
+            // If no issues, show message
+            if (!currentIssues || currentIssues.length === 0) {
+                showSuccess('No issues to fix - your code is already great!');
+                return;
+            }
+            
+            const fixedSection = document.getElementById('fixedCodeSection');
+            fixedSection.style.display = 'block';
+            fixedSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // Show loading state
+            document.getElementById('fixedCode').innerHTML = '<span style="color: #667eea;">✨ Generating fixed code with AI...</span>';
+            
+            try {
+                const response = await fetch('/api/generate-fix', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code: currentCode,
+                        issues: currentIssues,
+                        language: detectLanguage(selectedFile.name).toLowerCase()
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to generate fixed code');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('originalCode').textContent = currentCode;
+                    document.getElementById('fixedCode').textContent = data.fixed_code;
+                    document.getElementById('issueCount').textContent = data.issues_addressed;
+
+                    // Highlight syntax
+                    Prism.highlightElement(document.getElementById('originalCode'));
+                    Prism.highlightElement(document.getElementById('fixedCode'));
+                } else {
+                    throw new Error(data.error || 'Failed to generate fixed code');
+                }
+            } catch (error) {
+                console.error('Error generating fixed code:', error);
+                document.getElementById('fixedCode').textContent = 'Error generating fixed code. Please try again.';
+                showError('Failed to generate fixed code: ' + error.message);
+            }
+        }
+        
+        async function checkSimilarity() {
+            if (!selectedFile) {
+                showError('Please select a file first');
+                return;
+            }
+            
+            // Show loading state
+            document.getElementById('similaritySection').style.display = 'block';
+            document.getElementById('similaritySection').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('plagiarismResults').innerHTML = '<div style="text-align: center; padding: 20px;"><div class="spinner"></div><p>Checking for similarities...</p></div>';
+            
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            
+            try {
+                const response = await fetch('/api/check-similarity', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                // Check if response is OK
+                if (!response.ok) {
+                    const text = await response.text();
+                    console.error('Response not OK:', text);
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                // Try to parse JSON
+                const data = await response.json();
+                
+                if (data.success) {
+                    const resultsDiv = document.getElementById('plagiarismResults');
+                    const check = data.plagiarism_check;
+                    
+                    const resultClass = check.is_plagiarized ? 'plagiarism-warning' : 'plagiarism-safe';
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="${resultClass} plagiarism-result">
+                            <h4 style="margin-bottom: 15px;">
+                                ${check.is_plagiarized ? '⚠️' : '✅'} ${check.status}
+                            </h4>
+                            <p style="font-size: 1.2em; margin-bottom: 10px;">
+                                Similarity Score: <strong>${check.confidence || 0}%</strong>
+                            </p>
+                            <p style="margin-bottom: 20px;">${check.recommendation}</p>
+                            ${check.similar_files && check.similar_files.length > 0 ? `
+                                <h5 style="margin-bottom: 10px;">Similar Files Found:</h5>
+                                <ul style="list-style: none; padding: 0;">
+                                    ${check.similar_files.map(f => `
+                                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                            📄 ${f.filename} - <strong>${f.similarity}%</strong> similar
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            ` : '<p style="color: #34a853;">No similar files found in database.</p>'}
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.error || 'Similarity check failed');
+                }
+            } catch (error) {
+                console.error('Error in checkSimilarity:', error);
+                document.getElementById('plagiarismResults').innerHTML = `
+                    <div class="plagiarism-warning plagiarism-result">
+                        <h4>❌ Error</h4>
+                        <p>${error.message}</p>
+                        <p style="margin-top: 10px; font-size: 0.9em;">Please try again or check the console for details.</p>
+                    </div>
+                `;
+            }
+        }
+        
+        async function compareTwoFiles() {
+            const file1 = document.getElementById('compareFile1').files[0];
+            const file2 = document.getElementById('compareFile2').files[0];
+            
+            if (!file1 || !file2) {
+                alert('Please select two files to compare');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file1', file1);
+            formData.append('file2', file2);
+            
+            const response = await fetch('/api/compare-files', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            document.getElementById('comparisonResult').innerHTML = `
+                <div class="similarity-card" style="margin-top: 0;">
+                    <h4 style="margin-bottom: 15px;">Comparison Results</h4>
+                    <p style="font-size: 1.1em;">
+                        Similarity: <strong style="color: ${data.similarity_percentage >= 70 ? '#fbbc04' : '#34a853'};">
+                            ${data.similarity_percentage}%
+                        </strong>
+                    </p>
+                    <p style="margin-top: 10px;">Verdict: <strong>${data.verdict}</strong></p>
+                </div>
+            `;
+        }
+        
+        function copyFixedCode() {
+            const fixedCode = document.getElementById('fixedCode').textContent;
+            navigator.clipboard.writeText(fixedCode).then(() => {
+                showSuccess('✅ Fixed code copied to clipboard!');
+            });
+        }
+        
+        function downloadFixedCode() {
+            const fixedCode = document.getElementById('fixedCode').textContent;
+            const blob = new Blob([fixedCode], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fixed_${selectedFile.name}`;
+            a.click();
+        }
+        
+        async function exportReport(format) {
+            if (!currentReviewId) {
+                showError('Please analyze code first');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/export/${currentReviewId}?format=${format}`);
+                if (!response.ok) throw new Error('Export failed');
+                
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `code_review_${currentReviewId}.${format === 'markdown' ? 'md' : 'json'}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+                
+                showSuccess(`✅ Report exported as ${format.toUpperCase()}`);
+                
+            } catch (err) {
+                showError('Failed to export report');
+                console.error(err);
+            }
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // --- NEW: Achievement Function ---
+        function checkAchievements(score) {
+            let achievement = null;
+            
+            if (score >= 9.5) {
+                achievement = { icon: '🏆', text: 'Perfect Code!', color: '#ffd700' };
+            } else if (score >= 9) {
+                achievement = { icon: '⭐', text: 'Excellent Quality!', color: '#34a853' };
+            } else if (score >= 8) {
+                achievement = { icon: '✨', text: 'Great Job!', color: '#667eea' };
+            } else if (score < 5) {
+                achievement = { icon: '📚', text: 'Learning Opportunity!', color: '#fbbc04' };
+            }
+            
+            if (achievement) {
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: linear-gradient(135deg, ${achievement.color}22, ${achievement.color}44);
+                    border: 2px solid ${achievement.color};
+                    color: white;
+                    padding: 20px 30px;
+                    border-radius: 15px;
+                    font-size: 1.2em;
+                    font-weight: bold;
+                    z-index: 10000;
+                    animation: slideIn 0.5s, slideOut 0.5s 2.5s;
+                `;
+                notification.innerHTML = `${achievement.icon} ${achievement.text}`;
+                document.body.appendChild(notification);
+                setTimeout(() => notification.remove(), 3000);
+            }
+        }
+
+        // --- NEW: Add CSS for animations ---
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(400px); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+    </script>
+</body>
+</html>
