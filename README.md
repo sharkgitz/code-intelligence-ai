@@ -62,13 +62,6 @@ CodeIntelligence AI is an advanced code review platform that leverages **Google'
   <p><i>Analytics Dashboard</i></p>
 </div>
 
-## 🎬 Demo
-
-### Live Demo
-🔗 [Try it live](#) *(Add your deployed URL here)*
-
-### Video Demo
-🎥 [Watch on YouTube](#) *(Add your demo video link)*
 
 ### Quick Test
 
